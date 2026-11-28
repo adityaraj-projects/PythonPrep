@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'dataprep-';
-const SHELL_CACHE = `${CACHE_PREFIX}shell-v2`;
-const ASSET_CACHE = `${CACHE_PREFIX}assets-v2`;
+const SHELL_CACHE = `${CACHE_PREFIX}shell-v3`;
+const ASSET_CACHE = `${CACHE_PREFIX}assets-v3`;
 const MAX_CACHE_AGE = 7 * 24 * 60 * 60 * 1000;
 const MAX_ASSETS = 60;
 
@@ -46,7 +46,6 @@ self.addEventListener('install', (event) => {
       '/',
       '/offline.html',
       '/manifest.webmanifest',
-      '/icons/dataprep.svg',
       '/icons/dataprep-192.png',
       '/icons/dataprep-512.png',
       '/icons/apple-touch-icon.png',
@@ -138,8 +137,8 @@ self.addEventListener('push', (event) => {
   const title = payload.title || 'DataPrep';
   event.waitUntil(self.registration.showNotification(title, {
     body: payload.body || '',
-    icon: '/icons/dataprep.svg',
-    badge: '/icons/dataprep.svg',
+    icon: '/icons/dataprep-192.png',
+    badge: '/icons/dataprep-192.png',
     data: payload.data || { url: '/notifications' },
   }));
 });
