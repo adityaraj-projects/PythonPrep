@@ -2,22 +2,23 @@
 
 **No deployment was performed.** Use a staging deployment and project first. Production rollout requires owner approval, backups, reviewed migration history, and completed integration tests.
 
-## 1. Frontend (Vercel)
+## 1. Frontend (Netlify)
 
-1. Import the existing DataPrep project; use the repository root containing `package.json`.
-2. Build command: `npm run build`. Output directory: `dist`. Install from the committed `package-lock.json` with `npm ci`.
-3. Configure these frontend environment variables for Preview and Production:
+1. Import the GitHub repository and use its root directory containing `package.json`.
+2. Use the committed `netlify.toml`: build command `npm run build`, publish directory `dist`, and the SPA fallback rewrite. Netlify installs dependencies from `package-lock.json`.
+3. Configure these frontend environment variables for the deploy contexts you use:
 
    | Name | Value / handling |
    |---|---|
    | `VITE_SUPABASE_URL` | Supabase project URL |
-   | `VITE_SUPABASE_ANON_KEY` | Supabase anon/publishable key; expected to be public and protected by RLS |
+   | `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key; expected to be public and protected by RLS |
    | `VITE_VAPID_PUBLIC_KEY` | Optional public VAPID key; leave unset until Web Push is configured |
 
-   Never add `service_role`, AI provider keys, VAPID private keys, or the database-webhook secret to Vercel frontend variables. Anything prefixed `VITE_` is compiled into browser code.
-4. Configure HTTPS and SPA fallback/rewrite so nested React routes (for example `/learning/1` and `/admin/materials`) serve the SPA entry point on direct request/reload while static assets remain served normally. No Vercel config is currently present.
-5. Configure exact Supabase Auth Site URL and redirect allowlist for the deployed origin, including password-reset callback `/reset-password`. Keep preview origins constrained to approved preview deployments.
-6. Deploy Preview first, test direct route reloads, responsive pages, PWA installation, and public flows, then promote the approved build to Production.
+   The legacy `VITE_SUPABASE_ANON_KEY` variable remains supported for existing deployments.
+
+   Never add service-role/secret keys, AI provider keys, VAPID private keys, or the database-webhook secret to Netlify frontend variables. Anything prefixed `VITE_` is compiled into browser code.
+4. Configure the Supabase Auth Site URL and redirect allowlist for the deployed Netlify origin, including the password-reset callback `/reset-password`.
+5. Deploy, then verify direct route reloads, responsive pages, PWA installation, and public/authenticated flows against the intended Supabase project.
 
 ## 2. Supabase database and course content
 

@@ -33,7 +33,7 @@ export function ForgotPasswordPage() {
         <AuthMessage kind="success">If an account exists for this address, a password reset link is on its way.</AuthMessage>
       ) : (
         <form className="space-y-4" onSubmit={handleSubmit}>
-          {!isSupabaseConfigured && <AuthMessage kind="error">Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env to enable password reset.</AuthMessage>}
+          {!isSupabaseConfigured && <AuthMessage kind="error">Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to enable password reset.</AuthMessage>}
           <label className="block text-sm font-medium text-slate-700">
             Email
             <input className={authInputClass} type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />

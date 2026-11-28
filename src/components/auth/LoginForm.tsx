@@ -41,7 +41,7 @@ export function LoginForm() {
       {!isSupabaseConfigured && (
         <div className="mb-4">
           <AuthMessage kind="error">
-            Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your local .env file.
+            Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to your environment settings.
           </AuthMessage>
         </div>
       )}

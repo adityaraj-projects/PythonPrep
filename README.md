@@ -24,7 +24,7 @@ Copy `.env.example` to `.env` and configure the Supabase values:
 
 ```env
 VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
 ```
 
 Then start the development server:
@@ -62,7 +62,7 @@ New sign-ups receive the `student` role. An existing project owner must promote 
 This repository includes `netlify.toml` for `npm run build`, publishing `dist/`, and routing client-side paths back to the app shell.
 
 1. Import this repository into Netlify and use the detected `netlify.toml` settings.
-2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Netlify site environment variables.
+2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in the Netlify site environment variables. Existing deployments may continue using the legacy `VITE_SUPABASE_ANON_KEY` name.
 3. Deploy, then verify sign-in, course content, quizzes, and admin access against the intended Supabase project.
 
 `VITE_VAPID_PUBLIC_KEY` is optional and only needed when push notifications are configured. The matching private VAPID key belongs in Supabase Edge Function secrets, never in this repository.

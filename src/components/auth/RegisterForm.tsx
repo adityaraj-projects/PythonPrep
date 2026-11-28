@@ -50,7 +50,7 @@ export function RegisterForm() {
     <AuthPageLayout title="Create your account" description="Register as a student to save your learning progress.">
       {!isSupabaseConfigured && (
         <div className="mb-4">
-          <AuthMessage kind="error">Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your local .env file.</AuthMessage>
+          <AuthMessage kind="error">Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to your environment settings.</AuthMessage>
         </div>
       )}
       <form className="space-y-4" onSubmit={handleSubmit}>
