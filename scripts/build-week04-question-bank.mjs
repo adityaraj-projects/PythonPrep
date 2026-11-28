@@ -1,0 +1,145 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+const sets = [
+  { topic: 'Python Dictionaries', source: 'Dictionary.pdf', q: [
+    ['How are items stored in a Python dictionary?', 'As key-value pairs', 'As indexed characters only', 'As ordered pairs that cannot be changed', 'As values without keys', 'The lecture defines each dictionary item as a key-value pair.', 4],
+    ['What requirement applies to dictionary keys?', 'They must be unique and immutable', 'They must be lists', 'They must be duplicated', 'They must be floating-point numbers', 'The slides state that keys must be unique and immutable.', 5],
+    ['Which brackets create a dictionary literal?', 'Curly braces', 'Square brackets', 'Parentheses only', 'Angle brackets', 'The creation slide places key-value pairs inside curly braces.', 5],
+    ['Which function can also create a dictionary?', 'dict()', 'set()', 'tuple()', 'str()', 'The lecture gives dict() as an alternative to a dictionary literal.', 5],
+    ['Why does the example using [1,2] as a dictionary key fail?', 'A list is mutable and unhashable as a key', 'A list cannot contain integers', 'Dictionary values must be strings', 'Square brackets are invalid in Python', 'The slide’s example raises TypeError because a list is unhashable as a key.', 6],
+    ['How can a dictionary value be retrieved using a key?', 'Use the key in square brackets or call get()', 'Use a numeric index only', 'Use append() on the dictionary', 'Use a slice between keys', 'The slides show both age[\'Alice\'] and age.get(\'Bob\') for access.', 7],
+    ['What does items() provide?', 'The dictionary’s key-value pairs', 'Only its keys', 'Only its values', 'A sorted list of values', 'The lecture says items() returns all key-value items.', 8],
+    ['What does keys() provide?', 'All dictionary keys', 'All dictionary values', 'Only the last key-value pair', 'A copy of the dictionary', 'The slide identifies keys() as returning all keys.', 8],
+    ['What does values() provide?', 'All dictionary values', 'All dictionary keys', 'Key-value tuples only', 'The dictionary length', 'The lecture says values() returns the dictionary’s values.', 8],
+    ['What happens when assignment uses a key already in a dictionary?', 'The existing value is updated', 'A duplicate key is stored as a second entry', 'The dictionary becomes immutable', 'The key is automatically removed', 'The mutability slide says an existing key’s value is updated.', 9],
+    ['What does update() do when the supplied key is absent?', 'Adds a new key-value pair', 'Raises an error in all cases', 'Deletes the dictionary', 'Returns only the key list', 'The lecture says update() changes an existing value or adds a missing key.', 9],
+    ['What does pop(key) do?', 'Removes the matching item and returns its value', 'Removes all dictionary items', 'Returns a sorted list of keys', 'Copies the dictionary deeply', 'The slide describes pop() as removing a particular item and returning its value.', 10],
+    ['What does clear() do to a dictionary?', 'Removes all its items', 'Removes only the first item', 'Returns the first value', 'Sorts the keys in place', 'The lecture says clear() clears all items at once.', 10],
+    ['What does len(dictionary) report?', 'The number of items in the dictionary', 'The number of characters in every key', 'The number of unique values only', 'The largest key', 'The slide defines len() as the number of dictionary items.', 11],
+    ['What does sorted(dictionary) return according to the lecture?', 'A new sorted list of the dictionary keys', 'A sorted dictionary in place', 'A list of key-value tuples', 'A shallow copy of all values', 'The slides say sorted() returns a new sorted list of keys.', 11],
+    ['What kind of copy does dictionary.copy() return?', 'A shallow copy', 'A deep copy', 'A sorted key list', 'A tuple of all values', 'The dictionary methods slide identifies copy() as a shallow copy.', 11],
+    ['In for key, value in d.items(), what does each iteration assign?', 'A key to key and its corresponding value to value', 'Two keys from the dictionary', 'The first and last dictionary values', 'A sorted index and a list position', 'The example says items() iteration assigns each key and its corresponding value.', 12],
+    ['How does the character-frequency example count a new character?', 'Use counts.get(letter, 0) + 1', 'Use len(letter) − 1', 'Append the character to a tuple', 'Use counts.clear(letter)', 'The example uses get(letter, 0) plus one to update each character count.', 14],
+    ['What makes a sentence a pangram?', 'It contains every letter of the alphabet at least once', 'It contains each word only once', 'It contains exactly 26 characters', 'It contains only vowels', 'The slide defines a pangram as a sentence containing every alphabet letter at least once.', 17],
+    ['Which operation is used in the word-count pattern?', 'Split the line into words, then count each word with a dictionary', 'Convert the line to a tuple and take its median', 'Sort the characters and count only vowels', 'Use a set to store repeated words', 'The lecture’s pattern splits a line and increments a dictionary count for each word.', 19],
+  ] },
+  { topic: 'Python Lists', source: 'List.pdf', q: [
+    ['What is a Python list?', 'A mutable sequence of items that may have different types', 'An immutable sequence of characters only', 'An unordered collection with no duplicates', 'A mapping of unique keys to values', 'The slides define lists as mutable sequences whose items need not share a type.', 4],
+    ['Which delimiters are used for a list literal?', 'Square brackets', 'Curly braces', 'Parentheses only', 'Quotation marks', 'The lecture shows comma-separated list items inside square brackets.', 4],
+    ['What is the first positive list index?', '0', '1', '-1', 'The list length', 'Positive indexing starts at zero and continues to length minus one.', 5],
+    ['What does index -1 refer to?', 'The last item', 'The first item', 'The item before the first', 'The list length', 'The negative-index rule starts at -1 from the right side.', 5],
+    ['What does list(range(4)) produce?', '[0, 1, 2, 3]', '[1, 2, 3, 4]', '[0, 1, 2, 3, 4]', '[4]', 'The slide’s example shows list(range(4)) as [0, 1, 2, 3].', 6],
+    ['For List1 = [a,b,c,d,e,f], what does List1[1:3] return?', '[b, c]', '[a, b, c]', '[b, c, d]', '[c, d, e]', 'The high endpoint is excluded, so indices 1 and 2 are returned.', 8],
+    ['What does List1[:] produce?', 'A new list containing all elements', 'An empty list', 'Only the first element', 'The list in reverse order', 'The slide shows a full slice as all elements in a new list.', 8],
+    ['What does List1[::-1] do in the example?', 'Returns the elements in reverse order', 'Returns every second element from the start', 'Removes the last element', 'Sorts the list in place', 'A negative step of -1 traverses the list backward.', 8],
+    ['What does the in operator test for a list?', 'Whether an element exists in the list', 'Whether the list is sorted', 'Whether two lists are identical objects', 'Whether the list is empty', 'The lecture says in returns true when the element exists in the list.', 9],
+    ['What does len(a) return for a = [1, 2, 3]?', '3', '1', '2', '6', 'The example explicitly notes len(a) returns 3.', 10],
+    ['What does list.reverse() do?', 'Reverses the elements in place', 'Returns a new sorted list', 'Removes the last element', 'Adds another iterable to the end', 'The method slide says reverse() reverses list elements in place.', 12],
+    ['What does list.sort() do in the example?', 'Sorts the list in place', 'Returns a tuple copy', 'Reverses the list without sorting', 'Removes duplicate elements', 'The slide describes sort() as sorting list objects in place.', 12],
+    ['What does extend(iterable) do?', 'Appends elements from the iterable', 'Adds the iterable as one nested item', 'Removes matching elements', 'Returns the list’s first index', 'The lecture says extend() appends elements from an iterable.', 12],
+    ['What does list.count(obj) return?', 'The number of occurrences of obj', 'The first index of obj', 'The number of distinct values', 'The list’s total byte size', 'The count() method returns how many times an element occurs.', 13],
+    ['What does list.index(obj) return?', 'The lowest index where obj first appears', 'The number of occurrences of obj', 'The last index regardless of value', 'The index of the maximum value', 'The slide says index() returns the lowest index where an element first appears.', 13],
+    ['Where does append(obj) place an item?', 'At the end of the list', 'At index zero', 'At every matching index', 'In sorted position automatically', 'The method slide says append() inserts the object at the end.', 14],
+    ['What does remove(obj) remove?', 'The first occurrence of obj', 'The last item regardless of value', 'Every occurrence of obj', 'The item at index obj', 'The lecture defines remove() as deleting the first occurrence of the value.', 14],
+    ['Which statement about list mutability is correct?', 'Elements can be inserted, removed, or replaced', 'A list’s elements can never change', 'Only strings inside a list may change', 'A list cannot contain nested lists', 'The slides say lists are mutable and allow inserting, removing, and replacing elements.', 15],
+    ['What does pop() remove by default?', 'The last element', 'The first matching value', 'All elements', 'The element with the smallest value', 'The removal slide says pop() removes the last element unless an index is supplied.', 18],
+    ['What happens with B = A for a list A?', 'B refers to the same list object rather than a new copy', 'B is always a deep copy', 'B becomes a tuple', 'B receives only the first item', 'The cloning slides say assignment creates a reference, not an independent copy.', 21],
+  ] },
+  { topic: 'Python Sets', source: 'Set.pdf', q: [
+    ['What is a set designed to store?', 'Unique elements', 'Key-value pairs', 'Ordered duplicate values', 'Only character strings', 'The set lecture presents sets as collections that do not store duplicate elements.', 4],
+    ['Which literal syntax is used for a nonempty set?', 'Curly braces with comma-separated elements', 'Square brackets around values', 'Parentheses only', 'A quoted string', 'The examples create sets with comma-separated values inside braces.', 5],
+    ['How does the lecture create an empty set?', 'set()', '[] (empty list)', '{} (empty dictionary)', '() (empty tuple)', 'The slides show set() for an empty set; {} denotes an empty dictionary.', 5],
+    ['What does set([1, 2, 2, 3]) demonstrate?', 'Duplicate values are retained only once', 'A set preserves every duplicate', 'A set converts values to dictionary keys with counts', 'A set sorts values in descending order', 'The lecture states duplicate elements are not stored in a set.', 6],
+    ['Can a list be an element of a set?', 'No, because lists are mutable and unhashable', 'Yes, because every collection is hashable', 'Yes, but only when empty', 'No, because sets accept numbers only', 'The source contrasts immutable hashable elements with lists, which cannot be set elements.', 7],
+    ['What does a set membership test using in return?', 'True if the element is present', 'The index of the element', 'The number of occurrences', 'A sorted copy of the set', 'The slides show in as a membership test that returns True when present.', 11],
+    ['What does set.add(element) do?', 'Adds one element to the set', 'Adds an entire dictionary of key-value pairs', 'Returns the element’s index', 'Removes every other element', 'The mutability slide says add() takes one element and adds it to the set.', 12],
+    ['What does set.pop() remove?', 'An arbitrary item from the set', 'The smallest item always', 'The last inserted item always', 'All duplicate values only', 'The source says set.pop() removes and returns any item.', 12],
+    ['What happens if remove(x) is called when x is absent?', 'It raises a KeyError', 'It silently adds x', 'It returns the set unchanged with no error', 'It clears the set', 'The slide explicitly says remove() raises KeyError for a nonmember.', 12],
+    ['What does set.clear() do?', 'Removes all items', 'Removes only one arbitrary item', 'Returns the largest item', 'Creates a copy', 'The lecture says clear() removes all items in a set.', 12],
+    ['What does A | B compute?', 'The union of A and B', 'The intersection of A and B', 'A minus B', 'The symmetric difference only', 'The slides define | as the union operator.', 13],
+    ['What elements are in the intersection of A and B?', 'Elements common to both sets', 'Elements only in A', 'Elements only in B', 'Every element from either set, including unique ones', 'The intersection slide says it consists of elements common in both sets.', 14],
+    ['What does A - B contain?', 'Elements in A but not in B', 'Elements in B but not in A', 'Elements common to A and B', 'All elements in both sets including duplicates', 'The source defines A − B as items only in A.', 15],
+    ['What is the symmetric difference?', 'Elements in either set except those common to both', 'Elements common to both sets only', 'All elements in A and no elements in B', 'The elements sorted by value', 'The slides define symmetric difference as the union minus the intersection.', 16],
+    ['Which operator computes symmetric difference in the example?', '^ (symmetric difference)', '| (union)', '& (intersection)', '- (set difference)', 'The lecture identifies ^ as the symmetric-difference operator.', 16],
+    ['What does A.update(B) do?', 'Updates A with the union of A and B', 'Replaces A with A intersect B', 'Removes all elements of B from A', 'Tests if A and B are disjoint', 'The methods slide says update() adds the union of B into A.', 17],
+    ['What does isdisjoint() return True for?', 'Two sets with an empty intersection', 'Two sets where one contains the other', 'Two identical sets only', 'Two sets with any common value', 'The slide says isdisjoint() is true when the sets have a null intersection.', 17],
+    ['What does issubset() test?', 'Whether another set contains this set', 'Whether this set contains another set', 'Whether two sets have no common elements', 'Whether the set is mutable', 'The methods list defines issubset() as checking containment by another set.', 17],
+    ['Which function returns the number of items in a set?', 'len()', 'sum()', 'min()', 'sorted()', 'The set functions slide says len() returns the item count.', 18],
+    ['What does sum(set) do for numeric elements?', 'Returns their sum', 'Returns the largest item', 'Counts the distinct items', 'Returns the sorted order', 'The slide lists sum() as returning the sum of all set elements.', 18],
+  ] },
+  { topic: 'Python Strings', source: 'String Datatype.pdf', q: [
+    ['What is a string?', 'A sequence of characters', 'A mutable mapping of keys to values', 'An unordered collection of unique items', 'An immutable numeric array only', 'The lecture defines strings as sequences of characters.', 7],
+    ['Which statement about quotes in a string literal is correct?', 'The opening and closing quote types must match', 'The opening quote must be single and closing quote double', 'Every string must use parentheses', 'A string must end with a comma', 'The slides require the same quote type at both ends.', 7],
+    ['Does Python have a separate character type in the lecture?', 'No; a character is treated as a string of length one', 'Yes; every character is an integer', 'Yes; a character must be a tuple', 'No; characters cannot be indexed', 'The source says Python does not support a separate character type.', 7],
+    ['How can a character in a string be accessed?', 'By its index', 'By dictionary key only', 'By calling append()', 'By using a set operation', 'The accessing slide says string values are retrieved using indices.', 8],
+    ['What does positive string indexing start at?', '0 from the left', '1 from the left', '-1 from the left', 'The string length', 'The slide states positive indices start at zero on the left.', 8],
+    ['Why can String1[0] = "T" not modify a string?', 'Strings are immutable', 'Strings are numeric only', 'The index must be negative', 'Assignment requires a dictionary', 'The lecture says string character sequences cannot be changed in place.', 9],
+    ['How can a string variable be changed despite string immutability?', 'Reassign it to another string', 'Modify one character by index', 'Call append() on the string', 'Use set.remove() on the string', 'The slides say the variable can be updated by assigning another string.', 9],
+    ['What is a slice?', 'A substring made from elements at selected positions', 'A mutable copy of every string character', 'A dictionary of characters and counts', 'A test for substring membership only', 'The lecture describes a slice as a substring made from positions in a string.', 11],
+    ['For String[low:high], is the high index included?', 'No, the slice ends just before high', 'Yes, high is always included', 'Only if low is zero', 'Only for negative indices', 'The slide says the substring ends at one position before high.', 11],
+    ['What does the plus operator do for strings?', 'Concatenates them', 'Repeats them', 'Tests membership', 'Converts them to numbers', 'The operations slide identifies plus as concatenation.', 12],
+    ['What does the multiplication operator do for strings?', 'Repeats the string', 'Joins different strings with spaces', 'Returns the string length', 'Tests whether a character occurs', 'The lecture says multiplication repeats a string zero or more times.', 12],
+    ['What does "P" in "Python" return?', 'True', 'False', 'The index 0', 'The number of P characters', 'The membership example gives P in Python as True.', 12],
+    ['What does len(a) return for a = "Python"?', 'The number of characters in the string', 'The alphabetically smallest character', 'The last index plus two', 'The number of substrings', 'The sequence-functions slide says len() returns string length.', 13],
+    ['How does a for char in A loop traverse a string?', 'One character at a time', 'One word at a time only', 'Only numeric indices', 'Only characters at even indices', 'The traversal example loops over each character in A.', 14],
+    ['What does lower() do?', 'Converts uppercase letters to lowercase', 'Inverts every letter’s case', 'Checks whether the string is lowercase', 'Removes all alphabetic characters', 'The methods slide defines lower() as converting uppercase letters to lowercase.', 16],
+    ['What does swapcase() do?', 'Inverts letter case', 'Converts every character to a digit', 'Checks if all letters are uppercase', 'Splits a string into a tuple', 'The lecture says swapcase() inverts case for all letters.', 16],
+    ['What does isdigit() check?', 'Whether a string contains only digits', 'Whether it contains only letters', 'Whether it is uppercase', 'Whether it has a delimiter', 'The method description says isdigit() is true when the string contains only digits.', 17],
+    ['What does join() insert between strings?', 'The string whose method is called', 'A comma regardless of the caller', 'The first input string only', 'An automatically computed space always', 'The lecture says the calling string is inserted between the supplied strings.', 17],
+    ['What does split() return?', 'A list of substrings separated by a delimiter', 'A tuple of characters in reverse order', 'A dictionary of letter frequencies', 'A Boolean indicating whether a space exists', 'The slides state split() returns a list of substrings, using spaces by default.', 19],
+    ['What does the palindrome exercise ask a program to determine?', 'Whether a string reads as a palindrome', 'Whether every character is numeric', 'Whether a string is a pangram', 'Whether the string can be sorted', 'The exercise explicitly asks to check whether a string is a palindrome.', 20],
+  ] },
+  { topic: 'Python Tuples', source: 'Tuple.pdf', q: [
+    ['What is a tuple?', 'An immutable sequence of Python objects', 'A mutable mapping of unique keys', 'An unordered collection that removes duplicates', 'A string of numeric characters', 'The lecture describes a tuple as a sequence and contrasts its immutability with lists.', 4],
+    ['Are parentheses required to create a tuple?', 'No; comma-separated values can form a tuple without parentheses', 'Yes, parentheses are mandatory in every case', 'No; square brackets are required instead', 'Only if the tuple is empty', 'The slide shows tup2 = 111, 12, 11 without parentheses.', 4],
+    ['How can an empty tuple be created?', '() or tuple()', '[] or list()', '{} or set()', '"" or str()', 'The creation slide gives empty parentheses and tuple() for an empty tuple.', 4],
+    ['What is one advantage of a tuple for data that should not change?', 'It remains write-protected because it is immutable', 'It automatically sorts its items', 'It removes duplicate items', 'It allows faster updates by index', 'The lecture says tuple immutability protects data that should not change.', 5],
+    ['Why can a tuple be used as a dictionary key in the lecture’s explanation?', 'A tuple of immutable elements can be immutable/hashable', 'Every tuple is mutable', 'Tuples store only unique keys', 'Dictionary keys must be sequences', 'The slide notes tuples with immutable elements can be dictionary keys, unlike lists.', 5],
+    ['What does negative index -1 refer to in a tuple?', 'The last element', 'The first element', 'The second element', 'The tuple length', 'The indexing slide says negative indices start from -1 on the right.', 6],
+    ['What does tuple(range(4)) produce?', '(0, 1, 2, 3)', '(1, 2, 3, 4)', '(0, 1, 2, 3, 4)', '(4)', 'The lecture shows tuple(range(4)) as (0, 1, 2, 3).', 7],
+    ['For tup1 = (a,b,c,d,e,f), what does tup1[1:3] return?', '(b, c)', '(a, b, c)', '(b, c, d)', '(c, d, e)', 'The slice includes indices 1 and 2 but excludes index 3.', 9],
+    ['What does tup1[::-1] do?', 'Returns tuple elements in reverse order', 'Deletes the tuple', 'Returns every other element starting at index zero', 'Sorts the tuple in place', 'The example uses step -1 to list tuple elements backward.', 9],
+    ['What does in test for a tuple?', 'Whether an element exists in the tuple', 'Whether the tuple can be changed', 'Whether two tuples are the same object', 'Whether elements are sorted', 'The tuple operations slide lists in/not in as membership operators.', 10],
+    ['Which methods are listed for tuples?', 'count() and index()', 'append() and extend()', 'add() and remove()', 'pop() and clear()', 'The tuple methods slide lists count() and index().', 12],
+    ['What does tuple.count(value) report?', 'How many times the value occurs', 'The first index of the value', 'The tuple’s length in bytes', 'The number of distinct values', 'count() is one of the listed tuple methods and counts occurrences.', 12],
+    ['Can an element of an immutable tuple be reassigned?', 'No', 'Yes, every tuple element can be replaced', 'Only if it is the first element', 'Only if the tuple is nested', 'The source distinguishes tuple immutability from list mutability.', 13],
+    ['What can happen if a tuple contains a mutable list?', 'The list object’s contents can change even though the tuple reference cannot be reassigned', 'The tuple becomes a list', 'Every tuple element becomes mutable', 'The list is automatically copied on access', 'The example appends to a nested list while the tuple’s element references remain fixed.', 13],
+    ['Which operation does the slide use to add 5 to the nested list in tuple A?', 'A[2].append(5)', 'A[2] = A[2] + 5', 'A.append(5)', 'A[0].append(5)', 'The example mutates the list stored at index 2 with append(5).', 13],
+    ['How can an entire tuple variable be explicitly removed?', 'Use del', 'Use clear()', 'Use pop()', 'Use remove()', 'The deletion slide says to use del to remove an entire tuple.', 15],
+    ['What does tup1[0] access?', 'The first tuple element', 'The last tuple element', 'The tuple’s item count', 'A slice containing the whole tuple', 'The indexing examples use square brackets and an index to retrieve tuple values.', 6],
+    ['How does the tuple lecture describe slicing compared with indexing?', 'It selects a range of elements using low, high, and step values', 'It changes the selected tuple elements', 'It sorts values before returning them', 'It removes the selected values from the tuple', 'The slide defines slices with low, high, and step indices.', 9],
+    ['What is the difference between A = tup and a deep copy in the example?', 'Assignment creates a reference; deepcopy creates an independent copy of nested mutable objects', 'Assignment creates a deep copy; deepcopy creates a reference', 'Both always create the same reference', 'Deepcopy deletes the original tuple', 'The clone slide demonstrates deepcopy separately from making a reference.', 16],
+    ['Which exercise is listed for tuples?', 'Find repeated items in a tuple', 'Add an element with append()', 'Remove a key-value pair with pop(key)', 'Sort the tuple in place', 'The tuple exercises include finding repeated items and an item’s index.', 17],
+  ] },
+];
+
+const source = JSON.parse(await fs.readFile(path.join(process.cwd(), 'data/study-materials/week-04/week-04-source.json'), 'utf8'));
+const sourceNames = new Set(source.sources.map((item) => item.source));
+const questions = [];
+for (const group of sets) {
+  if (!sourceNames.has(group.source) || group.q.length !== 20) throw new Error(`Invalid source/question set for ${group.topic}`);
+  for (const [index, row] of group.q.entries()) {
+    const [question_text, correct, wrong1, wrong2, wrong3, explanation, source_page] = row;
+    const options = [correct, wrong1, wrong2, wrong3];
+    const correctIndex = (index * 7 + 20) % 4;
+    const rotated = [...options.slice(correctIndex), ...options.slice(0, correctIndex)];
+    questions.push({
+      question_id: `DP-W04-${String(questions.length + 1).padStart(3, '0')}`,
+      week_number: 4,
+      topic_name: group.topic,
+      question_text,
+      option_a: rotated[0], option_b: rotated[1], option_c: rotated[2], option_d: rotated[3],
+      correct_option: String.fromCharCode(65 + rotated.indexOf(correct)),
+      explanation,
+      difficulty: index < 6 ? 'easy' : index < 14 ? 'medium' : 'hard',
+      source_material_name: group.source,
+      source_page,
+      is_published: false,
+      review_status: 'draft',
+    });
+  }
+}
+const out = path.join(process.cwd(), 'data/question-bank/week-04.json');
+await fs.writeFile(out, JSON.stringify(questions, null, 2) + '\n');
+console.log(`Wrote ${questions.length} Week 4 questions to ${out}`);

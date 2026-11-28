@@ -1,0 +1,145 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+const sets = [
+  { topic: 'NumPy Arrays and Attributes', source: 'Numpy Array-Part 1.pdf', q: [
+    ['What does NumPy stand for?', 'Numerical Python', 'Numbered Python', 'Numeric Program Yield', 'New Utility for Python', 'The lecture expands NumPy as Numerical Python.', 4],
+    ['What does NumPy provide?', 'Multidimensional array objects and routines to process them', 'Only plotting functions for strings', 'A database system for storing tables', 'A replacement for the Python language', 'The slides describe NumPy as multidimensional arrays plus routines for processing them.', 4],
+    ['What is the N-dimensional NumPy array type called?', 'ndarray', 'Series', 'DataFrame', 'tuplearray', 'The lecture names NumPy’s N-dimensional array type ndarray.', 6],
+    ['What kind of items does an ndarray collection contain?', 'Items of the same type', 'Only strings and integers mixed together', 'Key-value pairs with unique keys', 'Items that must all be Boolean', 'The slide describes ndarray as a collection of items of the same type.', 6],
+    ['What indexing convention does ndarray use?', 'Zero-based indexing', 'One-based indexing', 'Indexing by dictionary keys only', 'Negative indexing only', 'The lecture says ndarray items are accessed using a zero-based index.', 6],
+    ['What name does NumPy use for array dimensions?', 'Axes', 'Rows only', 'Fields', 'Partitions', 'The slide states that NumPy dimensions are called axes.', 6],
+    ['What does ndarray.shape return?', 'A tuple describing the array dimensions', 'The element data type', 'The number of bytes in each element', 'The total number of values only', 'The attributes slide defines shape as a tuple of array dimensions.', 7],
+    ['What can assigning a new value to shape do in the example?', 'Resize/reshape the array dimensions', 'Change each element’s data type', 'Sort the array', 'Copy every element into a list', 'The example assigns a new shape to change the array’s dimensions.', 9],
+    ['What does ndarray.ndim report?', 'The number of array dimensions or axes', 'The number of array elements', 'The data type of every element', 'The item size in bytes', 'The slide defines ndim as the number of dimensions.', 7],
+    ['What does ndarray.size report?', 'The total number of elements', 'The number of axes', 'The shape tuple', 'The byte size of one element', 'The attributes slide identifies size as total element count.', 7],
+    ['What does ndarray.dtype describe?', 'The type of the array elements', 'The number of dimensions', 'The index of the final item', 'The memory owner of a view', 'The lecture says dtype is an object describing array element type.', 8],
+    ['What does ndarray.itemsize measure?', 'The size in bytes of each array element', 'The total number of elements', 'The number of columns', 'The length of the array’s shape tuple', 'The slide defines itemsize as bytes for each element.', 8],
+    ['For float64, what itemsize is given?', '8 bytes', '4 bytes', '16 bytes', '64 bytes', 'The slide calculates 64 bits ÷ 8 as an itemsize of 8 bytes.', 8],
+    ['What is int8’s value range in the table?', '−128 to 127', '0 to 255', '−32768 to 32767', '0 to 65535', 'The table lists int8 from −128 through 127.', 13],
+    ['What is uint8’s value range in the table?', '0 to 255', '−128 to 127', '−32768 to 32767', '0 to 4294967295', 'The data-type table lists uint8 as unsigned 0 to 255.', 13],
+    ['What does float32 mean in the table?', 'Single-precision float with 8 exponent bits and 23 mantissa bits', 'Double-precision float with 11 exponent bits and 52 mantissa bits', 'Half-precision float with 5 exponent bits and 10 mantissa bits', 'A complex number made from two 64-bit floats', 'The table specifies float32 as single precision with 8 exponent and 23 mantissa bits.', 14],
+    ['What is float64 called in the data-type table?', 'Double-precision float', 'Half-precision float', 'Single-precision float', 'Unsigned integer', 'The table identifies float64 as a double-precision float.', 14],
+    ['What does np.zeros() create according to the NumPy basics list?', 'An array initialized with zeros', 'An array initialized with ones', 'A random permutation', 'A DataFrame column', 'The slide lists zeros() as a NumPy array-creation routine.', 4],
+    ['What does np.ones() create?', 'An array initialized with ones', 'An array of random integers', 'A list of file names', 'A sorted permutation', 'The NumPy basics slide lists ones() among array constructors.', 4],
+    ['What does np.arange() provide in the array-construction list?', 'An array of values over a range', 'A random float between zero and one', 'A Boolean mask only', 'A pandas grouping operation', 'The slide lists arange() as a NumPy array creation routine for range-like values.', 4],
+  ] },
+  { topic: 'NumPy Slicing, Views, and Iteration', source: 'Numpy Array-Part 1.pdf', q: [
+    ['In a one-dimensional slice [start:end], is end included?', 'No; the last included index is end − 1', 'Yes, end is always included', 'Only when start is omitted', 'Only for negative indices', 'The slicing slide says the last included element is one before end.', 16],
+    ['What is the default start in a NumPy slice?', '0', '1', 'The array size', '−1', 'The lecture says an omitted start defaults to zero.', 16],
+    ['What is the default end in a NumPy slice?', 'The length of the array in that dimension', 'Zero', 'The step value', 'The last index plus two', 'The slides say an omitted end defaults to the array length in that dimension.', 16],
+    ['What is the default step in a slice?', '1', '0', '−1', 'The array size', 'The lecture states that an omitted step defaults to one.', 16],
+    ['For arr = [1,2,3,4,5,6,7], what does arr[1:5] select?', '[2, 3, 4, 5]', '[1, 2, 3, 4, 5]', '[2, 3, 4, 5, 6]', '[5, 6, 7]', 'Indices 1 through 4 are included while index 5 is excluded.', 17],
+    ['What does arr[:4] select in the displayed example?', '[1, 2, 3, 4]', '[2, 3, 4, 5]', '[1, 2, 3, 4, 5]', '[4, 5, 6, 7]', 'The omitted start is zero and the end 4 is excluded.', 17],
+    ['What does arr[1:5:2] select from [1,2,3,4,5,6,7]?', '[2, 4]', '[1, 3, 5]', '[2, 4, 6]', '[1, 2, 3, 4, 5]', 'The slice starts at index 1, advances by 2, and stops before index 5.', 17],
+    ['For the 2D array shown, what does arr[1, 1:4] select?', '[7, 8, 9]', '[2, 3, 4]', '[6, 7, 8, 9]', '[7, 8, 9, 10]', 'The slice selects row 1 and columns 1 through 3.', 18],
+    ['What does arr[0:2, 2] select in the 2D example?', '[3, 8]', '[2, 3]', '[3, 4, 5]', '[8, 9, 10]', 'Rows 0 and 1 are selected at column index 2, yielding 3 and 8.', 18],
+    ['What is a NumPy copy?', 'A new array that owns its data', 'A view that always aliases the original', 'A new name for the same array object', 'A tuple of array dimensions', 'The slides say a copy is a new array that owns its data.', 22],
+    ['What is a NumPy view?', 'A view of the original data that does not own the data', 'A full independent copy', 'A new array with a different dtype', 'A list of array indices', 'The lecture contrasts a view as not owning the original data.', 22],
+    ['If the original array changes after x = arr.copy(), what happens to x?', 'The copied data remains independent', 'x necessarily changes at the same position', 'x becomes a view', 'The original is restored', 'The example contrasts copy with view: copy owns separate data.', 23],
+    ['If arr changes after x = arr.view(), what happens to the shared element?', 'The view reflects the change', 'The view remains an independent snapshot', 'The view is deleted', 'The array changes to a tuple', 'The view example shows arr and its view sharing the changed element.', 23],
+    ['What does an array’s base attribute return when the array owns its data?', 'None', 'The array shape', 'The first element', 'The dtype name', 'The lecture says base is None when the array owns its data.', 24],
+    ['What does base refer to for a view?', 'The original object', 'The array’s last element', 'Its item size', 'Its random seed', 'The slide says base refers to the original object for a view.', 24],
+    ['What does for x in a one-dimensional ndarray iterate over?', 'Its elements', 'Its axes only', 'Its dtype names', 'Its shape tuple only', 'The 1D iteration example prints each array element.', 25],
+    ['What does one loop over a two-dimensional array yield at each iteration?', 'A row (subarray)', 'A scalar from every row flattened together', 'A column label', 'The number of axes', 'The example iterates over a 2D array and then uses a nested loop for each row’s elements.', 25],
+    ['Why does the 2D iteration example use a nested loop to print each value?', 'The outer loop yields rows and the inner loop visits values within each row', 'The outer loop yields columns and the inner loop changes dtype', 'The first loop copies the matrix', 'The inner loop sorts each row automatically', 'The example shows one loop over rows and a nested loop over the row elements.', 25],
+    ['What does reshape(2,4,3) do to the arange(24) example?', 'Organizes 24 values into a 3D shape with dimensions 2, 4, and 3', 'Changes the array to 2 values', 'Converts it to a DataFrame with 24 columns', 'Sorts values into descending order', 'The example reshapes 24 generated values into three dimensions (2,4,3).', 11],
+    ['How many elements are in an array with shape (2, 3, 2)?', '12', '7', '6', '2', 'The total is the product of the dimensions: 2 × 3 × 2 = 12.', 10],
+  ] },
+  { topic: 'NumPy Random, Permutations, and Broadcasting', source: 'Numpy Array-Part 2.pdf', q: [
+    ['Which NumPy submodule is used for random-number operations?', 'random', 'statistics', 'sample', 'permutation only', 'The lecture says NumPy provides the random module for random numbers.', 4],
+    ['Which call does the lecture show for generating a random integer from 0 to 100?', 'random.randint(100)', 'random.rand()', 'random.choice([0, 1])', 'random.permutation(100)', 'The slide’s example uses random.randint(100) for its random-integer example.', 4],
+    ['What range does random.rand() produce in the example?', 'A random float from 0 to 1', 'An integer from 0 to 100', 'A shuffled array', 'A 2D array of zeros', 'The slide says rand() generates a random float from zero to one.', 4],
+    ['How many random integers does randint(0, 100, 5) request in the example?', '5', '2', '100', '0', 'The third argument is 5, so the example requests a 1D array with five integers.', 5],
+    ['What shape does random.rand(2,3) produce?', 'A 2 by 3 array', 'A 3 by 2 array', 'A one-dimensional array of length 5', 'A scalar float only', 'The example calls rand(2,3) to generate a matrix with two rows and three columns.', 6],
+    ['How many random integer values are in random.randint(0,100,(2,3))?', '6', '2', '3', '100', 'The output shape has two rows and three columns, so it contains 2 × 3 = 6 values.', 6],
+    ['What does random.choice([3,5,7,9]) return?', 'One randomly selected value from the supplied array', 'A sorted list of all four values', 'A value outside the supplied array', 'A dictionary of frequencies', 'The slide says choice() returns one value from the provided array.', 7],
+    ['What does size=(3,5) specify in the random.choice example?', 'A two-dimensional output with shape 3 by 5', 'Five input choices and three categories', 'A 3-element tuple', 'A 15-dimensional vector', 'The example asks for a 2D array of chosen values with size (3,5).', 7],
+    ['What does shuffle(arr) do?', 'Rearranges elements in place', 'Returns a new permutation and leaves arr unchanged', 'Sorts arr in ascending order', 'Reverses the array deterministically', 'The lecture says shuffle changes the arrangement in the array itself.', 8],
+    ['What does permutation(arr) do?', 'Returns a new permuted variable without changing the original data', 'Shuffles the original array in place only', 'Sorts the original data', 'Returns the array’s unique values', 'The slides contrast permutation() as returning a new variable while original data is unchanged.', 8],
+    ['What does broadcasting allow?', 'Operations between arrays with compatible different shapes', 'Only arrays with identical shapes to be copied', 'Automatic sorting of differently sized arrays', 'Conversion of every array into a scalar', 'The lecture defines broadcasting as operations across compatible array shapes.', 10],
+    ['When are two corresponding dimensions compatible for broadcasting?', 'When they are equal or one of them is 1', 'When both are prime numbers', 'When their sum is 1', 'When both are greater than 1 and unequal', 'The slide lists equal sizes or a size of 1 as compatibility conditions.', 10],
+    ['How does broadcasting treat a missing dimension?', 'As if it had size one', 'As if it had size zero', 'As an error in every case', 'As equal to the largest dimension automatically', 'The slide says missing dimensions are assumed to have size one.', 10],
+    ['Are shapes (2,6,3) and (6,3) compatible in the example list?', 'Yes; the missing leading dimension is treated as 1', 'No; every shape must have the same number of dimensions', 'No; 2 and 6 are unequal', 'Yes, because all dimensions are ignored', 'The missing leading dimension of the second shape is treated as 1, compatible with 2.', 11],
+    ['Are shapes (2,6,1) and (2,6,4) compatible?', 'Yes; the final dimension of 1 can broadcast to 4', 'No; their final dimensions must be equal', 'No; one shape has a dimension of 1', 'Yes, because their total element counts match', 'The final dimensions are compatible because one is 1.', 11],
+    ['Are shapes (5,1) and (1,5) compatible by the stated rule?', 'Yes; compare dimensions from the right: 1 with 5 and 5 with 1', 'No; the shapes must have the same order', 'No; dimensions 5 and 1 cannot broadcast', 'Only if both arrays contain zeros', 'Both aligned dimensions meet the equal-or-one compatibility rule.', 11],
+    ['What happens when a compatible dimension has size 1?', 'It is broadcast along that axis', 'It is dropped from the result', 'It turns the array into a scalar', 'It prevents any operation', 'The lecture says a size-one dimension is broadcast along its axis.', 11],
+    ['Which operations are listed as common NumPy array operations?', 'Addition, subtraction, multiplication, and division', 'Only string concatenation and repetition', 'Only append and remove', 'Only file read and write', 'The slide lists addition, subtraction, multiplication, division, and more.', 14],
+    ['What does np.flip() do in the operations slide?', 'Reverses/flips an array', 'Transposes a matrix only', 'Returns the array mean', 'Groups rows by a label', 'The lecture names np.flip() as a way to reverse an array.', 15],
+    ['What do shuffle() and permutation() have in common?', 'Both provide random permutations of array elements', 'Both sort values in place', 'Both generate floats from zero to one', 'Both calculate matrix averages', 'The slides present both methods as NumPy random permutation tools.', 8],
+  ] },
+  { topic: 'Pandas Series and DataFrames', source: 'Pandas-Part1.pdf', q: [
+    ['What limitation of NumPy motivates Pandas in the lecture?', 'NumPy lacks labeled data handling, missing-value handling, grouping, and relational-data support in the described workflow', 'NumPy cannot store numerical values', 'NumPy cannot perform array arithmetic', 'NumPy cannot create dimensions', 'The slides list labels, missing values, grouping, and relational data as needs Pandas helps address.', 3],
+    ['What is Pandas built on top of?', 'NumPy', 'Matplotlib', 'The Python file system', 'A database server', 'The lecture explicitly says Pandas is built on NumPy.', 3],
+    ['What is a Pandas Series like?', 'A one-dimensional column of data', 'A full multidimensional table only', 'An unordered set of unique labels', 'A key-value package hierarchy', 'The slide compares a Series to a table column and calls it one-dimensional.', 4],
+    ['What happens to Series labels if none are specified?', 'Values receive their index numbers, starting at 0', 'Values receive alphabetical labels', 'The Series has no index', 'The index starts at 1 by default', 'The example says default labels are index numbers with the first at 0.', 4],
+    ['How can a Series use custom labels?', 'Pass an index argument', 'Pass a dtype argument only', 'Call groupby() before constructing it', 'Use random.shuffle()', 'The slides show an index argument to provide custom labels.', 5],
+    ['What does a DataFrame represent?', 'A multidimensional table', 'A single scalar value', 'A sequence of characters', 'A package hierarchy', 'The lecture describes datasets in Pandas as multidimensional tables called DataFrames.', 6],
+    ['How does the lecture relate Series and DataFrames?', 'A Series is like a column; a DataFrame is the whole table', 'A Series is a whole table and a DataFrame is one cell', 'They are both unordered sets', 'They are the same as tuples', 'The slide explicitly contrasts Series as a column and DataFrame as a table.', 6],
+    ['How can a DataFrame be treated in the lecture?', 'As a collection of Series', 'As a single Python string', 'As a list of file handles', 'As a set of row indices only', 'The DataFrame slide says a DataFrame can be treated as a collection of Series.', 6],
+    ['How does the example access a DataFrame column named duration?', 'df["duration"]', 'df.duration.index()', 'df.iloc["duration"]', 'df.values["duration"]', 'The example accesses a column with df["duration"].', 7],
+    ['What does df.values[0] return in the shown example?', 'The values in the first row', 'The duration column label', 'The first DataFrame method', 'The last row index', 'The example uses df.values[0] for the first row’s values.', 7],
+    ['What does df.index represent in the row/column naming example?', 'Row labels', 'Column labels', 'The element data type', 'The groupby keys', 'The example changes row names by assigning to df.index.', 8],
+    ['What does df.columns represent?', 'Column labels', 'Row labels', 'The values in the first row', 'The row count', 'The example changes column names by assigning to df.columns.', 8],
+    ['What does loc use to select rows?', 'Explicit index labels', 'Implicit integer position only', 'The column’s data type', 'Random row selection', 'The lecture calls loc the explicit index access mode.', 10],
+    ['What does iloc use to select rows?', 'Implicit integer positions', 'Only user-provided string labels', 'Column names only', 'The file path', 'The slides describe iloc as implicit positional access.', 10],
+    ['What does pd.read_csv("data.csv") do in the example?', 'Loads a CSV file into a DataFrame', 'Writes a DataFrame to a CSV', 'Returns a Series of file names', 'Splits a column into groups', 'The slide shows read_csv loading the file into df.', 12],
+    ['What does to_string() do?', 'Prints the entire DataFrame as a string representation', 'Returns descriptive statistics only', 'Shows only the top five rows', 'Groups rows by labels', 'The lecture says to_string() prints the entire DataFrame.', 12],
+    ['What does info() provide?', 'More information about the dataset', 'Only the last five rows', 'A new random index', 'A sorted list of columns', 'The slides list info() as a way to get more information about the dataset.', 12],
+    ['What does describe() provide?', 'Descriptive statistical information about the dataset', 'The complete file contents as one string', 'A list of all Python packages', 'The row labels only', 'The lecture says describe() gives descriptive statistical information.', 12],
+    ['What does head() return by default in the lecture?', 'The top five rows', 'The bottom five rows', 'All rows as a string', 'The first five columns only', 'The slide says head() returns top rows and defaults to five.', 13],
+    ['What does iterrows() yield?', 'DataFrame rows as (index, Series) pairs', 'Column names as sorted strings', 'A dictionary of missing values only', 'The first row as a scalar', 'The slide describes iterrows() as iterating rows as index and Series pairs.', 13],
+  ] },
+  { topic: 'Pandas Splitting and Grouping', source: 'Pandas-Part2.pdf', q: [
+    ['Which method does the lecture use to split a DataFrame column’s text?', 'str.split()', 'groupby()', 'read_csv()', 'iterrows()', 'The slides show str.split() for splitting a column into pieces.', 4],
+    ['What does the delimiter argument specify in str.split(delimiter)?', 'The character or sequence used to divide the text', 'The new DataFrame index', 'The number of groups to create', 'The file format to read', 'The slide defines delimiter as the character or sequence used to split.', 4],
+    ['What does expand=True do in the split example?', 'Expands substrings into separate DataFrame columns', 'Combines all columns into one string', 'Returns only the first substring', 'Groups rows by each substring', 'The lecture says expand=True puts the resulting substrings in separate columns.', 4],
+    ['What does DataFrame.groupby() do?', 'Groups data according to predefined criteria', 'Splits a string into columns', 'Loads a CSV into a DataFrame', 'Renames a DataFrame index', 'The slide says groupby() partitions data into groups based on criteria.', 5],
+    ['What benefit of groupby() is mentioned?', 'It helps aggregate data efficiently', 'It automatically fills every missing value', 'It changes strings into numbers', 'It removes the DataFrame index', 'The lecture says groupby helps aggregate data efficiently.', 5],
+    ['What does a groupby object return in the slides’ description?', 'A dictionary whose keys are the created groups', 'A sorted list of all column names', 'A NumPy ndarray of all values', 'A single scalar mean', 'The source describes groupby object as returning a dictionary with groups as keys.', 5],
+    ['Which aggregation is listed for a groupby object?', 'mean()', 'append()', 'seek()', 'swapcase()', 'The common groupby methods include mean().', 5],
+    ['Which method reports the count in each group?', 'count()', 'split()', 'iloc()', 'writelines()', 'count() appears among common groupby aggregation methods.', 5],
+    ['Which method computes variance for each group?', 'var()', 'size()', 'min()', 'tail()', 'The slides identify var() as computing each group’s variance.', 5],
+    ['Which method gives a summary of each group?', 'describe()', 'str.split()', 'readlines()', 'copy()', 'describe() is listed as a common method applied to groupby objects.', 5],
+    ['In the crop example, how are crop groups formed?', 'By grouping the DataFrame using the label column', 'By splitting the Date column', 'By sorting the temperature column only', 'By converting the DataFrame to a tuple', 'The example uses df.groupby("label") to form groups by crop label.', 7],
+    ['How does the crop example retrieve the mean temperature for rice?', 'gr.mean()["temperature"].loc["rice"]', 'df.iloc["rice"].mean()', 'df["temperature"].str.split("rice")', 'gr.count()["rice"].temperature', 'The solution indexes the grouped means by temperature and the rice label.', 7],
+    ['How does the solution identify the crop with maximum mean rainfall?', 'Compare each grouped mean rainfall with the maximum grouped rainfall', 'Choose the first label in the DataFrame', 'Find the maximum date string', 'Sort the humidity column and take its first value', 'The slide loops through group means and matches rainfall to the maximum.', 7],
+    ['How does the humidity-range solution find the overall range?', 'Subtract the overall minimum humidity from the overall maximum', 'Add group means and divide by the number of crops', 'Split humidity strings by commas', 'Compare only rice humidity values', 'The example computes grouped minima and maxima and prints the global min and max.', 8],
+    ['What does the Date-column exercise split into separate fields?', 'Month, Day, and Year', 'Hour, Minute, and Second', 'Label, Temperature, and Rainfall', 'Mean, Median, and Mode', 'The solution assigns the split Date parts to Month, Day, and Year columns.', 11],
+    ['Which method performs the Date-column split in the example?', 'str.split("/", expand=True)', 'groupby("Date")', 'read_csv("Date")', 'iloc[:, 1:3]', 'The example uses str.split with slash delimiter and expand=True.', 11],
+    ['What does a groupby mean() produce in the crop example?', 'Mean values for each crop group', 'A list of every original row unchanged', 'A random subset of crop labels', 'A new string column', 'The code calls gr.mean() to calculate group-level means.', 7],
+    ['What is one use of grouping data by label?', 'Compare summary values across categories such as crops', 'Change the CSV delimiter', 'Access values by integer row position', 'Create a random permutation', 'The exercises group by crop labels to compare temperature, rainfall, and humidity summaries.', 7],
+    ['What does the exercise ask for when selecting crops by average rainfall and humidity?', 'Filter groups using comparisons to overall averages', 'Sort every row by Date only', 'Count strings in each row', 'Compute the median of tuple indices', 'The exercise compares each crop’s average rainfall/humidity with overall averages.', 6],
+    ['What is the purpose of the Pandas Part 2 exercises overall?', 'Practice splitting columns and grouping/aggregating DataFrame data', 'Practice Python exception syntax only', 'Create NumPy views and copies only', 'Define classes and constructors', 'The contents and exercises focus on splitting a column and grouping DataFrame data.', 3],
+  ] },
+];
+
+const source = JSON.parse(await fs.readFile(path.join(process.cwd(), 'data/study-materials/week-06/week-06-source.json'), 'utf8'));
+const sourceNames = new Set(source.sources.map((item) => item.source));
+const questions = [];
+for (const group of sets) {
+  if (!sourceNames.has(group.source) || group.q.length !== 20) throw new Error(`Invalid source/question set for ${group.topic}: source=${sourceNames.has(group.source)}, questions=${group.q.length}`);
+  for (const [index, row] of group.q.entries()) {
+    const [question_text, correct, wrong1, wrong2, wrong3, explanation, source_page] = row;
+    const options = [correct, wrong1, wrong2, wrong3];
+    const correctIndex = (index * 7 + 20) % 4;
+    const rotated = [...options.slice(correctIndex), ...options.slice(0, correctIndex)];
+    questions.push({
+      question_id: `DP-W06-${String(questions.length + 1).padStart(3, '0')}`,
+      week_number: 6,
+      topic_name: group.topic,
+      question_text,
+      option_a: rotated[0], option_b: rotated[1], option_c: rotated[2], option_d: rotated[3],
+      correct_option: String.fromCharCode(65 + rotated.indexOf(correct)),
+      explanation,
+      difficulty: index < 6 ? 'easy' : index < 14 ? 'medium' : 'hard',
+      source_material_name: group.source,
+      source_page,
+      is_published: false,
+      review_status: 'draft',
+    });
+  }
+}
+const out = path.join(process.cwd(), 'data/question-bank/week-06.json');
+await fs.writeFile(out, JSON.stringify(questions, null, 2) + '\n');
+console.log(`Wrote ${questions.length} Week 6 questions to ${out}`);

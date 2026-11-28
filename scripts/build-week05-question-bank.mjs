@@ -1,0 +1,145 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+const sets = [
+  { topic: 'Python Exceptions and Error Handling', source: 'Error Handling.pdf', q: [
+    ['Which two kinds of errors does the lecture distinguish?', 'Syntax errors and exceptions', 'Warnings and comments', 'Files and modules', 'Parameters and arguments', 'The opening slide distinguishes syntax errors from exceptions.', 4],
+    ['When are exceptions detected?', 'During program execution', 'Before Python parses the source', 'Only while importing a package', 'Only after the program has finished', 'The slides define exceptions as errors detected during execution.', 5],
+    ['What can an unhandled exception do?', 'Disrupt normal flow and terminate the script', 'Automatically repair the code', 'Convert the program into a module', 'Always skip to the next loop iteration', 'The lecture says an exception disrupts normal flow and must be handled or the script terminates.', 5],
+    ['In the list example, why does indexing raise IndexError?', 'The loop reaches indices beyond the ten-element list', 'The list contains only even numbers', 'The range stops before zero', 'The variable is a dictionary key', 'The example creates ten list items but loops over twenty indices.', 7],
+    ['What does try contain?', 'Operations that may raise an exception', 'Only the exception message', 'Code that should always run after handling', 'Only the function definition', 'The handling slide places potentially failing operations inside try.', 9],
+    ['When does an except block run?', 'When a matching exception is raised in try', 'Whenever try completes without an error', 'Before the try block', 'Only after finally', 'The example uses except to handle errors raised while performing try operations.', 9],
+    ['When does the else block in try-except-else execute?', 'When no exception occurs in the try block', 'Whenever an exception occurs', 'Before any try statement', 'Only when the program is interrupted', 'The slides state else runs when there is no exception.', 9],
+    ['What does the file example’s except IOError handle?', 'An I/O problem such as being unable to find/read the file', 'A syntax error in a for loop', 'An incorrect integer conversion', 'A failed Boolean comparison', 'The example catches IOError and prints a file/read-data error message.', 10],
+    ['Can one except clause handle multiple exception types?', 'Yes, the lecture shows a list/tuple of exception types', 'No, each try block can have only one except', 'Yes, but only by using finally', 'No, Python exceptions cannot be named', 'The slides show one except statement handling multiple listed exception types.', 11],
+    ['Why is a bare except clause discouraged in the lecture?', 'It catches all exception types too broadly', 'It fails to catch any exception', 'It prevents finally from running', 'It can only catch syntax errors', 'The slides say catching every type with a bare except is not good practice.', 12],
+    ['When does a finally block execute?', 'Whether or not an exception occurs', 'Only when no exception occurs', 'Only when an IOError occurs', 'Only if the try block returns a value', 'The lecture says finally always executes.', 13],
+    ['Why is finally useful after opening a file?', 'It can ensure the file is closed even if an exception occurs', 'It suppresses every file error', 'It rewinds the file automatically', 'It converts the file into a module', 'The example closes the file in finally so cleanup is performed despite errors.', 14],
+    ['Which exception is handled for invalid integer input in the example?', 'ValueError', 'IOError', 'IndexError', 'KeyError', 'The input example catches ValueError and asks the user to retry.', 16],
+    ['Which exception is handled with the message “File Error” in the example?', 'IOError', 'ValueError', 'TypeError', 'NameError', 'The example catches IOError and prints “File Error.”', 16],
+    ['What happens when the loop example catches an out-of-range index?', 'It prints a message and breaks out of the loop', 'It extends the list automatically', 'It restarts the program from the beginning', 'It appends a new list item', 'The handled example prints “Index out of range” and then breaks.', 8],
+    ['What is the purpose of an except clause?', 'Handle an exception raised by the try operations', 'Declare a new Python type', 'Run only when try succeeds', 'Define an optional argument', 'The lecture describes except as the block for handling errors.', 15],
+    ['What is the expected role of else in try-except-else?', 'Run success-path code when try raises no exception', 'Close files regardless of outcome', 'Catch all exception types', 'Retry the operation indefinitely', 'The slide summarizes else as code executed if there is no exception.', 15],
+    ['What kind of error is the malformed for-loop example?', 'SyntaxError', 'IOError', 'IndexError', 'ValueError', 'The example is explicitly labeled SyntaxError: invalid syntax.', 4],
+    ['What does an exception object represent?', 'An error event in Python', 'A Python package directory', 'A file pointer position', 'A successful return value', 'The slides say an exception is a Python object representing an error.', 6],
+    ['If code may raise an exception, which defensive structure does the lecture recommend?', 'A try block followed by appropriate except handling', 'A bare print statement only', 'A dictionary of variable names', 'A loop without an exit condition', 'The slide recommends try/except when code may raise an exception.', 9],
+  ] },
+  { topic: 'Python File Handling', source: 'File Handling.pdf', q: [
+    ['What makes a program persistent in the lecture?', 'It keeps at least some data in permanent storage', 'It starts with a clean slate every run', 'It stores all values only in local variables', 'It never reads user input', 'The slides contrast persistent programs with transient programs that keep no data between runs.', 4],
+    ['What is one simple way for a program to retain data?', 'Store it in files', 'Keep it only in a temporary variable', 'Convert it to a Boolean', 'Place it in a loop condition', 'The lecture names file storage as a simple persistence method.', 4],
+    ['What is a file?', 'A chunk of logically related data or information used by programs', 'A Python function that returns a string', 'A list of methods without data', 'A loop that reads every line', 'The file slide defines a file as a logically related chunk of data or information.', 5],
+    ['What must happen before a program reads or writes a file?', 'Open the file', 'Sort the file name', 'Convert the file to a tuple', 'Call clear() on the file', 'The lecture says files must be opened before reading or writing.', 6],
+    ['How is a file closed in the syntax shown?', 'file1.close()', 'close(file1.name)', 'file1.clear()', 'del file1.read()', 'The slide gives file1.close() as the closing syntax.', 6],
+    ['What does mode r allow?', 'Reading only, with the pointer at the beginning', 'Writing only and truncating the file', 'Appending only at the end', 'Reading and writing at the end only', 'The access-mode slide defines r as read-only, positioned at the beginning.', 7],
+    ['What does r+ allow?', 'Both reading and writing', 'Appending only', 'Writing only and always truncating', 'Reading without opening the file', 'The slide says r+ opens a file for both reading and writing.', 7],
+    ['What happens when mode w opens an existing file?', 'The existing file is overwritten', 'The file is read without changes', 'New data is always appended at the end', 'The file cannot be opened', 'The write-mode slide says w overwrites an existing file.', 8],
+    ['What does mode w do if the file does not exist?', 'Creates a new file for writing', 'Raises an error in all cases', 'Creates a directory', 'Opens a read-only file', 'The lecture says w creates a new file when it does not exist.', 8],
+    ['Where is the file pointer positioned for mode a when the file exists?', 'At the end of the file', 'At the beginning', 'At the middle', 'At an arbitrary byte', 'The append-mode slide places the pointer at the end for an existing file.', 9],
+    ['What does mode a do when the file does not exist?', 'Creates a new file for writing', 'Creates a read-only file', 'Creates an empty directory', 'Raises EOF immediately', 'The slide says append mode creates a new file if necessary.', 9],
+    ['What does file.name return?', 'The file name', 'The access mode', 'Whether the file is closed', 'The current file position', 'The file-object attributes slide defines name as the file’s name.', 10],
+    ['What does file.closed report?', 'Whether the file is closed', 'The file’s access mode', 'The number of lines', 'The name of the file', 'The slide says closed is True when the file is closed and False otherwise.', 10],
+    ['Does write(string) add a newline automatically?', 'No', 'Yes, always', 'Only in write mode', 'Only if the string is empty', 'The lecture explicitly says write() does not append a newline character.', 11],
+    ['What must be included in strings passed to writelines() when line breaks are needed?', 'Newline characters', 'A comma after every string', 'A file mode value', 'A byte count', 'The slide says newline characters must be embedded in each string as needed.', 12],
+    ['What does read(count) return?', 'Up to count characters as a string', 'A list of all lines', 'Only one complete line', 'A dictionary of character counts', 'The lecture describes read(count) as returning the requested number of characters as a string.', 13],
+    ['What does read() do when count is omitted?', 'Reads until the end of the file', 'Reads only the first character', 'Reads one line only', 'Moves the pointer to the beginning', 'The slide says a missing count reads to EOF.', 13],
+    ['What does reading past EOF return?', 'An empty string', 'None', 'A new file', 'The last line again', 'The lecture states that attempting to read past EOF returns an empty string.', 14],
+    ['What does readlines() return?', 'A list of the file’s lines as strings', 'One string containing only the first character', 'The file’s access mode', 'A tuple of line lengths', 'The slide says readlines() stores all lines in a list of strings.', 16],
+    ['What does seek(offset) change?', 'The file object’s position', 'The file’s name', 'The access mode after opening', 'The number of lines in memory', 'The lecture defines seek() as updating the file-object position.', 17],
+  ] },
+  { topic: 'Python Modules and Packages', source: 'Modules and Packages.pdf', q: [
+    ['What is a Python module?', 'A file containing Python definitions and statements', 'A directory that must contain only PDFs', 'A list of installed packages', 'A special kind of exception', 'The lecture defines a module as a file of definitions and statements.', 4],
+    ['What can a Python module do?', 'Import other modules', 'Only define classes and never statements', 'Only store numeric data', 'Only run as a package initializer', 'The module slide says modules can import other modules.', 4],
+    ['Which benefit of modules is listed?', 'Easier maintenance', 'Automatic exception suppression', 'Automatic file closing', 'Removal of all name conflicts', 'Easier maintenance is listed as a benefit of modules.', 4],
+    ['How can definitions in a module be reused?', 'Import them into another program', 'Copy the source into a string', 'Use a list index to retrieve them', 'Call set.add() on the file', 'The lecture says definitions in a file can be used in another program through modules.', 4],
+    ['What do packages help organize?', 'Modules and subpackages in a hierarchy', 'Only variables inside one function', 'Rows in a statistical sample', 'Files opened in append mode', 'The slides describe packages as organizing modules and subpackages hierarchically.', 5],
+    ['What is one purpose of package hierarchy?', 'Simplify navigation and use of directories and modules', 'Convert every module to a class', 'Make modules impossible to import', 'Sort functions alphabetically', 'The lecture says package hierarchy simplifies navigation and utilization.', 5],
+    ['What file does the slide place inside a package directory?', '__init__.py', '__main__.pdf', 'package.txt', 'module.lock', 'The creation steps say to create __init__.py so Python identifies the directory as a package.', 6],
+    ['What is the first listed step for creating a package?', 'Create and name a directory', 'Import the package with a wildcard', 'Write a class in the parent program', 'Delete every submodule', 'The first step is creating a named directory.', 6],
+    ['After creating the directory, what does the package procedure say to place inside it?', 'Relevant classes and functions', 'Only compiled executables', 'Only a requirements lockfile', 'A database table', 'The lecture says to put relevant classes and functions in the package directory.', 6],
+    ['In the sound package tree, what is formats?', 'A subpackage for file-format conversions', 'The top-level package', 'A Python built-in function', 'A class that stores audio samples', 'The diagram labels formats as a subpackage for file-format conversions.', 7],
+    ['Which import form loads the echo submodule using its full path?', 'import sound.effects.echo', 'import echo.sound.effects', 'from sound import __init__.py.echo', 'package sound.effects.echo()', 'The slide gives import sound.effects.echo as a package import example.', 8],
+    ['Which alternative form imports echo from sound.effects?', 'from sound.effects import echo', 'from echo import sound.effects', 'import sound from effects.echo', 'from sound.effects.echo import sound', 'The lecture provides from sound.effects import echo as an alternative.', 8],
+    ['What does from sound.effects.echo import echofilter import?', 'The echofilter name from the echo submodule', 'The complete sound package into echo', 'Every name in all installed packages', 'The echo package directory', 'The slide gives that statement as an example of importing echofilter.', 8],
+    ['When does the example allow from sound.effects import *?', 'When the package __init__.py defines a list named __all__', 'Whenever a directory has any PDF', 'Only if echo.py is empty', 'When the module has no functions', 'The slide attaches the wildcard import example to an __all__ list in __init__.py.', 8],
+    ['What is a package analogous to in the lecture?', 'Operating-system drives and folders', 'A single numeric variable', 'A file pointer', 'A try-except block', 'The lecture compares package organization to drives and folders.', 5],
+    ['What does orderly package storage help users do?', 'Locate and use components more easily', 'Avoid defining any module names', 'Run code without importing it', 'Convert package files into data types', 'The slides say organized storage helps users locate and employ components.', 5],
+    ['Can a module contain both definitions and statements?', 'Yes', 'No, a module contains definitions only', 'No, it contains statements only', 'Only if it is named __init__.py', 'The definition on the module slide includes both definitions and statements.', 4],
+    ['Which items may be reused from another program through a module?', 'Classes and functions', 'Only file access modes', 'Only package directories', 'Only exception messages', 'The lecture lists using classes and functions in another program as a module benefit.', 4],
+    ['In the package creation sequence, what helps Python recognize the directory as a package?', '__init__.py', 'A file called module.pdf', 'A top-level class named Package', 'A wildcard import statement', 'The slides explicitly state that __init__.py lets Python identify the directory as a package.', 6],
+    ['What is a subpackage in the sound example?', 'A package nested within another package', 'A function nested inside a loop', 'A file access mode', 'A key-value pair', 'The diagram shows formats, effects, and filters organized below sound as subpackages.', 7],
+  ] },
+  { topic: 'Python OOP Classes and Objects', source: 'Object Oriented Programming Part-1.pdf', q: [
+    ['What does object-oriented programming organize around?', 'Objects containing data and code/methods', 'Only free-standing functions', 'Only SQL tables', 'Only lists of constants', 'The lecture describes objects as containing data fields and code often called methods.', 5],
+    ['Which list gives the four pillars of OOP named in the slides?', 'Encapsulation, abstraction, inheritance, polymorphism', 'Iteration, recursion, sorting, searching', 'Sampling, inference, regression, clustering', 'Reading, writing, appending, seeking', 'The slide names encapsulation, abstraction, inheritance, and polymorphism.', 5],
+    ['What does defining a class provide?', 'A way to combine data and functionality into a new type', 'A way to open a file in append mode', 'A built-in list of unique values', 'A syntax for catching all exceptions', 'The class slide says classes combine data and functionality and create a new type.', 6],
+    ['What is an object in relation to a class?', 'A specific instance derived from the class', 'A module import statement', 'A function parameter list', 'A Python package directory', 'The lecture calls an object a specific instance derived from a class.', 7],
+    ['What is an object’s state determined by?', 'Its attributes', 'Its package directory', 'Its import statement', 'Its file access mode', 'The slide says state is defined by an object’s attributes.', 7],
+    ['What determines an object’s behavior?', 'Its methods', 'Its identity number only', 'Its class file name', 'Its constructor arguments only', 'The lecture associates behavior with what an object’s methods do.', 7],
+    ['What does object identity provide?', 'A unique identifier distinguishing the object from others', 'The object’s complete set of methods', 'The object’s mutable state', 'The package import path', 'The slide says identity uniquely identifies an object.', 7],
+    ['Where can class fields be declared in the example?', 'Directly inside the class or in constructors', 'Only inside a print statement', 'Only in a separate package', 'Only as function return values', 'The field slide says fields can be declared in the class or constructors.', 8],
+    ['Why might a calling program import a class?', 'So it can create and use that class’s objects', 'So it can modify Python syntax', 'So it can skip class definition requirements', 'So it can make every field private', 'The usage slide shows importing a class before instantiating it.', 9],
+    ['What must be the first parameter of an object method in the lecture?', 'self', 'cls', 'return', 'superclass', 'The slides say self must be the first parameter of an object method.', 10],
+    ['What does self represent in a method?', 'The current object reference', 'The current package', 'The parent class name', 'The return value', 'The lecture describes self as the implicit object parameter, analogous to Java this.', 11],
+    ['How may an object method be called in the example?', 'object.method(parameters)', 'method.object.parameters()', 'object->method(parameters)', 'call method(object) only', 'The lecture shows object.method(parameters) as one way to call a method.', 12],
+    ['What is __init__?', 'A special constructor method', 'A special exception class', 'A package import shortcut', 'A method that always prints an object', 'The slides identify __init__ as the constructor method.', 13],
+    ['What does __str__ provide in the lecture?', 'A string representation of an object', 'A deep copy of an object', 'A list of its methods', 'A constructor with no parameters', 'The slide says __str__ converts an object to a string, like Java toString.', 14],
+    ['When is __str__ invoked automatically in the example?', 'When print is called on the object', 'When a file is opened', 'When a class is imported', 'When an exception is raised', 'The lecture says __str__ is automatically invoked by print.', 14],
+    ['What does the shape area method calculate?', 'length multiplied by width', '2 × (length + width)', 'length + width + height', 'length divided by width', 'The shape class example returns self.length * self.width.', 15],
+    ['How is inheritance expressed in the class header shown?', 'class Child(Superclass):', 'def Child extends Superclass:', 'import Child as Superclass:', 'class Superclass = Child:', 'The lecture’s inheritance syntax places the superclass in parentheses after the class name.', 16],
+    ['How does the lecture say conflicts in multiple inheritance are resolved?', 'In left-to-right order among the superclasses', 'By randomly selecting a superclass', 'By selecting the superclass with the longest name', 'They are always compile-time errors', 'The slide says conflicts are resolved in left-to-right order.', 16],
+    ['What does the box example inherit from shape?', 'The shape class’s attributes and methods unless overridden', 'Only the shape constructor’s parameter names', 'No behavior; inheritance only changes the class name', 'Every method from all Python packages', 'The example defines box as a subclass of shape.', 18],
+    ['What does the shape perimeter method return?', '2 × (length + width)', 'length × width', 'length × width × height', '4 × (length + width + height)', 'The complete class example gives perimeter as twice the sum of length and width.', 18],
+  ] },
+  { topic: 'Python Inheritance and Polymorphism', source: 'Object Oriented Programming Part-2.pdf', q: [
+    ['What does class box(shape) express?', 'box inherits from shape', 'shape inherits from box', 'box is a package containing shape', 'box imports a function called shape', 'The syntax example defines box with shape as its superclass.', 4],
+    ['How does the lecture show multiple inheritance?', 'List more than one superclass in the class header', 'Call several constructors after class definition', 'Use multiple __init__ methods in one object', 'Write several class names in a string', 'The slide shows comma-separated superclasses in the class declaration.', 4],
+    ['If multiple superclasses have a conflicting method or field, what resolution order is stated?', 'Left to right', 'Right to left', 'Alphabetically by class name', 'By object creation time', 'The lecture states conflicts are resolved in left-to-right order.', 4],
+    ['How can a superclass method be called in the syntax shown?', 'Class.method(object, parameters)', 'object->superclass.method()', 'import superclass.method(object)', 'superclass.method = object', 'The slide lists class.method(object, parameters) for calling superclass methods.', 5],
+    ['How is a superclass constructor called in the example style?', 'Superclass.__init__(self, parameters)', 'Superclass.init(object)', 'self.__init__(Superclass)', 'Class.return(superclass)', 'The lecture shows explicitly calling the superclass __init__ with self and parameters.', 5],
+    ['What does box add to shape in the example?', 'A height field', 'A probability value', 'A file pointer', 'A dictionary key', 'The box subclass example declares height in addition to shape dimensions.', 4],
+    ['How is box volume calculated in the complete example?', 'length times width times height', 'twice the sum of length and width', 'the sum of length, width, and height', 'length times width only', 'The complete class example defines volume as length times width times height.', 6],
+    ['Which method is shown as inherited/available from shape in box?', 'area()', 'readlines()', 'set.union()', 'input().split()', 'The complete example defines area() in shape and box subclasses shape.', 6],
+    ['What does the shape constructor store?', 'The supplied length and width on self', 'The box height only', 'The class name in a package', 'A list of every subclass', 'The example’s __init__ assigns self.length = l and self.width = w.', 6],
+    ['What does an overridden method allow a subclass to do?', 'Provide its own implementation under the same method name', 'Delete the superclass from the program', 'Change the Python interpreter', 'Avoid creating an object', 'The class example shows box defining its own __str__ and perimeter methods.', 6],
+    ['Which class is the parent in the shown inheritance example?', 'shape', 'box', 'object method', 'height', 'The class header class box(shape) names shape as the superclass.', 4],
+    ['Which class is the child in the shown example?', 'box', 'shape', 'length', '__init__', 'The slide labels box as the subclass extending shape.', 4],
+    ['What is the purpose of a superclass constructor call in a child constructor?', 'Initialize inherited state using the parent’s initialization logic', 'Create a new Python package', 'Force every child method to be static', 'Convert a field into a local variable', 'The example calls the parent initializer to set the inherited length and width.', 5],
+    ['What output format does the shape __str__ example intend?', 'A string containing length and width separated by a comma', 'A tuple containing every method', 'A dictionary of file attributes', 'A Boolean describing whether the shape is empty', 'The slides show __str__ returning the dimensions joined with a comma.', 6],
+    ['What does a child class inherit in the lecture’s example?', 'The parent class’s methods and fields as available behavior', 'Only the parent file’s comments', 'Only variables passed to print()', 'The parent’s package directory', 'The box class extends shape and uses its inherited dimensions/behavior.', 6],
+    ['Which method does the box class define to compute volume?', 'volume()', 'area()', 'close()', 'append()', 'The example defines volume() in the box subclass.', 6],
+    ['How does the lecture summarize the current OOP implementation topics?', 'Inheritance and polymorphism', 'Sampling and hypothesis tests', 'File reading and exception handling only', 'Lists and dictionary comprehensions', 'The Part-2 contents and summary name inheritance and polymorphism.', 3],
+    ['Which syntax names two superclasses?', 'class C(A, B):', 'class C extends A and B:', 'def C(A, B):', 'import A, B as C:', 'The multiple-inheritance syntax lists superclasses inside parentheses.', 4],
+    ['Why is reusing a parent initializer useful in the box example?', 'It avoids repeating initialization of inherited length and width', 'It makes box immutable', 'It removes the need for height', 'It converts dimensions into a tuple automatically', 'The example delegates length and width setup to the shape initializer.', 5],
+    ['What is the class-prime exercise in the slide asking learners to create?', 'A class that returns primes between two given numbers', 'A class that reads all lines from a file', 'A subclass of dict that counts words', 'A method that calculates a box perimeter only', 'The exercise asks for a prime class returning primes between two bounds.', 7],
+  ] },
+];
+
+const source = JSON.parse(await fs.readFile(path.join(process.cwd(), 'data/study-materials/week-05/week-05-source.json'), 'utf8'));
+const sourceNames = new Set(source.sources.map((item) => item.source));
+const questions = [];
+for (const group of sets) {
+  if (!sourceNames.has(group.source) || group.q.length !== 20) throw new Error(`Invalid source/question set for ${group.topic}`);
+  for (const [index, row] of group.q.entries()) {
+    const [question_text, correct, wrong1, wrong2, wrong3, explanation, source_page] = row;
+    const options = [correct, wrong1, wrong2, wrong3];
+    const correctIndex = (index * 7 + 20) % 4;
+    const rotated = [...options.slice(correctIndex), ...options.slice(0, correctIndex)];
+    questions.push({
+      question_id: `DP-W05-${String(questions.length + 1).padStart(3, '0')}`,
+      week_number: 5,
+      topic_name: group.topic,
+      question_text,
+      option_a: rotated[0], option_b: rotated[1], option_c: rotated[2], option_d: rotated[3],
+      correct_option: String.fromCharCode(65 + rotated.indexOf(correct)),
+      explanation,
+      difficulty: index < 6 ? 'easy' : index < 14 ? 'medium' : 'hard',
+      source_material_name: group.source,
+      source_page,
+      is_published: false,
+      review_status: 'draft',
+    });
+  }
+}
+const out = path.join(process.cwd(), 'data/question-bank/week-05.json');
+await fs.writeFile(out, JSON.stringify(questions, null, 2) + '\n');
+console.log(`Wrote ${questions.length} Week 5 questions to ${out}`);
